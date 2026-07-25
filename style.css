@@ -239,8 +239,16 @@ select, input[type="text"], input[type="time"] {
   }
   .badge.time-badge {
     font-size: 8.5px;
-    padding: 1px 2px;
-    letter-spacing: -0.4px;
+    padding: 1px 1px;
+    letter-spacing: -0.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .badge.time-badge {
+    font-size: 7.5px;
+    padding: 1px 0;
+    letter-spacing: -0.6px;
   }
 }
 
@@ -305,6 +313,7 @@ select, input[type="text"], input[type="time"] {
   letter-spacing: -0.3px;
   font-size: 10px;
   padding: 1px 3px;
+  text-overflow: clip;
 }
 
 /* スマホなど画面が狭い時は開始時刻のみ、PCなど広い画面では開始〜終了時刻を表示 */
