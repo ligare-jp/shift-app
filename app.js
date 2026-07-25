@@ -15,6 +15,7 @@ import {
   doc,
   setDoc,
   deleteDoc,
+  updateDoc,
   addDoc,
   onSnapshot,
   getDocs,
@@ -90,6 +91,7 @@ const calendarAdmin = document.getElementById("calendarAdmin");
 
 const addStaffForm = document.getElementById("addStaffForm");
 const newStaffNameInput = document.getElementById("newStaffName");
+const newStaffShortNameInput = document.getElementById("newStaffShortName");
 const staffListEl = document.getElementById("staffList");
 
 const modalOverlay = document.getElementById("modalOverlay");
@@ -163,6 +165,15 @@ function shortTime(t) {
 function staffNameById(id) {
   const s = staffList.find(s => s.id === id);
   return s ? s.name : "(不明)";
+}
+
+// カレンダーのバッジに使う短い表示名。登録時に指定されていればそれを使い、
+// 未指定の場合は名前の先頭2文字にフォールバックする(1行に収めるため)。
+function staffShortLabel(id) {
+  const s = staffList.find(s => s.id === id);
+  if (!s) return "(不明)";
+  if (s.shortName) return s.shortName;
+  return s.name.slice(0, 2);
 }
 
 function noteIconSvg(size) {
@@ -321,12 +332,30 @@ addStaffForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = newStaffNameInput.value.trim();
   if (!name) return;
-  await addDoc(staffCol, { name, createdAt: Date.now() });
+  const shortName = newStaffShortNameInput.value.trim();
+  await addDoc(staffCol, { name, shortName: shortName || null, createdAt: Date.now() });
   newStaffNameInput.value = "";
+  newStaffShortNameInput.value = "";
   showToast("スタッフを追加しました");
 });
 
 staffListEl.addEventListener("click", async (e) => {
+  const editBtn = e.target.closest("button[data-edit]");
+  if (editBtn) {
+    const id = editBtn.dataset.edit;
+    const s = staffList.find(x => x.id === id);
+    if (!s) return;
+    const newName = window.prompt("スタッフ名", s.name);
+    if (newName === null) return;
+    const trimmedName = newName.trim();
+    if (!trimmedName) return;
+    const newShort = window.prompt("カレンダー表示名(苗字など・空欄なら名前の先頭2文字を自動使用)", s.shortName || "");
+    if (newShort === null) return;
+    await updateDoc(doc(db, "staff", id), { name: trimmedName, shortName: newShort.trim() || null });
+    showToast("スタッフ情報を更新しました");
+    return;
+  }
+
   const btn = e.target.closest("button[data-del]");
   if (!btn) return;
   const id = btn.dataset.del;
@@ -410,8 +439,11 @@ function renderStaffManageList() {
   }
   staffListEl.innerHTML = staffList.map(s => `
     <li>
-      <span>${escapeHtml(s.name)}</span>
-      <button data-del="${s.id}">削除</button>
+      <span>${escapeHtml(s.name)}${s.shortName ? `<span style="color:var(--muted); font-size:12px;">(${escapeHtml(s.shortName)})</span>` : ""}</span>
+      <span style="display:flex; gap:10px;">
+        <button data-edit="${s.id}" style="color:var(--primary-text);">編集</button>
+        <button data-del="${s.id}">削除</button>
+      </span>
     </li>
   `).join("");
 }
@@ -613,8 +645,7 @@ function renderAdminCalendar() {
       const badges = document.createElement("div");
       badges.className = "cal-badges";
       badges.innerHTML = dayEntries.slice(0, 4).map(e => {
-        const name = staffNameById(e.staffId);
-        const short = name.length > 3 ? name.slice(0, 3) : name;
+        const short = staffShortLabel(e.staffId);
         const cls = e.declined ? "declined" : (e.assigned ? "assigned" : statusClass(e.status));
         // アサイン確定は✓、まだ希望段階のものは○/△のままにして見分けやすくする
         const symbol = e.declined ? "" : (e.assigned ? "✓" : statusSymbol(e.status));

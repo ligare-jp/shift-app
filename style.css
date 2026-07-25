@@ -257,8 +257,9 @@ select, input[type="text"], input[type="time"] {
   color: var(--muted);
   max-width: 100%;
   box-sizing: border-box;
-  white-space: normal;
-  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   line-height: 1.3;
   text-align: center;
 }
@@ -472,12 +473,13 @@ select, input[type="text"], input[type="time"] {
 
 .add-staff-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
 }
 
 .add-staff-form input {
-  flex: 1;
+  flex: 1 1 140px;
 }
 
 .add-staff-form button {
