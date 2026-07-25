@@ -1,6 +1,9 @@
 :root {
-  --primary: #2f6f4f;
-  --primary-light: #e6f4ec;
+  --primary: #d2e0e1;
+  --primary-light: #eef3f4;
+  --primary-strong: #8fabaa;
+  --primary-text: #33504d;
+  --on-primary: #2c3c3b;
   --accent: #d97a3f;
   --border: #dcdfe4;
   --text: #2b2f33;
@@ -52,7 +55,7 @@ body {
 .tab-btn.active {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 main {
@@ -164,7 +167,7 @@ select, input[type="text"], input[type="time"] {
 .cal-cell.empty { visibility: hidden; }
 
 .cal-cell.clickable { cursor: pointer; }
-.cal-cell.clickable:hover { border-color: var(--primary); }
+.cal-cell.clickable:hover { border-color: var(--primary-strong); }
 
 .cal-date {
   font-size: 13px;
@@ -195,7 +198,7 @@ select, input[type="text"], input[type="time"] {
 
 .cal-cell.status-avail {
   background: var(--primary-light);
-  border-color: var(--primary);
+  border-color: var(--primary-strong);
 }
 
 .cal-cell.status-unavail {
@@ -280,8 +283,8 @@ select, input[type="text"], input[type="time"] {
 
 .badge.assigned {
   background: var(--primary-light);
-  color: #1f5c3f;
-  border: 1px solid #4f9370;
+  color: var(--primary-text);
+  border: 1px solid var(--primary-strong);
   font-weight: 700;
 }
 
@@ -314,7 +317,7 @@ select, input[type="text"], input[type="time"] {
   text-align: center;
   font-size: 28px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-text);
   margin: 6px 0 14px;
 }
 
@@ -348,7 +351,7 @@ select, input[type="text"], input[type="time"] {
 }
 
 .status-choice-btn.active {
-  border-color: var(--primary);
+  border-color: var(--primary-strong);
   background: var(--primary-light);
 }
 
@@ -410,6 +413,7 @@ select, input[type="text"], input[type="time"] {
 
 .submit-btn.submitted {
   background: var(--muted);
+  color: #fff;
 }
 
 .submit-status {
@@ -436,7 +440,7 @@ select, input[type="text"], input[type="time"] {
 
 .submission-badge.done {
   background: var(--primary-light);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .submission-badge.pending {
@@ -479,7 +483,7 @@ select, input[type="text"], input[type="time"] {
 .add-staff-form button {
   border: none;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   padding: 8px 16px;
   border-radius: 8px;
   cursor: pointer;
@@ -597,7 +601,7 @@ select, input[type="text"], input[type="time"] {
 }
 
 .request-status.is-assigned {
-  color: #1f5c3f;
+  color: var(--primary-text);
   font-weight: 600;
 }
 
@@ -655,7 +659,7 @@ select, input[type="text"], input[type="time"] {
 .primary-btn {
   border: none;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   padding: 10px 20px;
   border-radius: 8px;
   cursor: pointer;
@@ -690,8 +694,8 @@ select, input[type="text"], input[type="time"] {
 
 .confirmed-notice {
   background: var(--primary-light);
-  border: 1px solid #4f9370;
-  color: #1f5c3f;
+  border: 1px solid var(--primary-strong);
+  color: var(--primary-text);
   padding: 10px 14px;
   border-radius: 10px;
   font-size: 13px;
