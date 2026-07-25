@@ -176,6 +176,21 @@ select, input[type="text"], input[type="time"] {
   color: var(--accent);
 }
 
+.cal-cell.holiday {
+  border-top: 3px solid var(--danger);
+}
+
+.cal-cell.holiday .cal-date {
+  color: var(--danger);
+}
+
+.cal-holiday-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--danger);
+  line-height: 1;
+}
+
 .cal-cell.status-avail {
   background: var(--primary-light);
   border-color: var(--primary);
@@ -534,6 +549,19 @@ select, input[type="text"], input[type="time"] {
 }
 
 .modal h3 { margin: 4px 0 12px; }
+
+.holiday-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--danger);
+  background: #f7eaea;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
 
 .modal-row {
   display: flex;

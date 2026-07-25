@@ -51,6 +51,7 @@ const db = getFirestore(app);
 const staffCol = collection(db, "staff");
 const entriesCol = collection(db, "shiftEntries");
 const submissionsCol = collection(db, "submissions");
+const holidaysCol = collection(db, "holidays");
 
 // --------------------------------------------------------------
 // 状態
@@ -67,6 +68,9 @@ let mySubmission = null;         // 自分の当月分の提出状況
 let unsubMySubmission = null;
 let monthSubmissions = [];       // 管理者用: この月の全員の提出状況
 let unsubMonthSubmissions = null;
+
+let holidayDates = new Map();    // 休館日: date文字列 -> ラベル
+let unsubHolidays = null;
 
 let selectedStaffId = localStorage.getItem("shiftapp_staffId") || "";
 let isAdminUnlocked = sessionStorage.getItem("shiftapp_admin") === "1";
@@ -199,6 +203,7 @@ function changeMonth(delta) {
   subscribeMonthEntries();
   subscribeMySubmission();
   subscribeMonthSubmissions();
+  subscribeMonthHolidays();
   renderAll();
 }
 
@@ -294,6 +299,19 @@ function renderSubmissionStatusList() {
       </li>
     `;
   }).join("");
+}
+
+// --------------------------------------------------------------
+// Firestore 購読: 表示中の月の休館日
+// --------------------------------------------------------------
+function subscribeMonthHolidays() {
+  if (unsubHolidays) unsubHolidays();
+  const { start, end } = monthRange(currentYear, currentMonth);
+  const q = query(holidaysCol, where("date", ">=", start), where("date", "<=", end));
+  unsubHolidays = onSnapshot(q, (snap) => {
+    holidayDates = new Map(snap.docs.map(d => [d.id, d.data().label || "休館日"]));
+    renderAll();
+  });
 }
 
 // --------------------------------------------------------------
@@ -469,6 +487,7 @@ function renderStaffCalendar() {
     cell.className = "cal-cell";
     const wd = weekdayClass(currentYear, currentMonth, d);
     if (wd) cell.classList.add(wd);
+    if (holidayDates.has(dateStr)) cell.classList.add("holiday");
     if (dateStr === todayStr) cell.classList.add("today");
     if (mine && mine.status && !mine.assigned) cell.classList.add(statusClass(mine.status));
     if (selectedStaffId) {
@@ -480,6 +499,13 @@ function renderStaffCalendar() {
     dateEl.className = "cal-date";
     dateEl.textContent = d;
     cell.appendChild(dateEl);
+
+    if (holidayDates.has(dateStr)) {
+      const holidayEl = document.createElement("div");
+      holidayEl.className = "cal-holiday-label";
+      holidayEl.textContent = holidayDates.get(dateStr);
+      cell.appendChild(holidayEl);
+    }
 
     if (mine && mine.status && !mine.assigned) {
       const symbolEl = document.createElement("div");
@@ -554,6 +580,7 @@ function renderAdminCalendar() {
     cell.className = "cal-cell clickable";
     const wd = weekdayClass(currentYear, currentMonth, d);
     if (wd) cell.classList.add(wd);
+    if (holidayDates.has(dateStr)) cell.classList.add("holiday");
     if (dateStr === todayStr) cell.classList.add("today");
     cell.addEventListener("click", () => openDayModal(dateStr));
 
@@ -561,6 +588,13 @@ function renderAdminCalendar() {
     dateEl.className = "cal-date";
     dateEl.textContent = d;
     cell.appendChild(dateEl);
+
+    if (holidayDates.has(dateStr)) {
+      const holidayEl = document.createElement("div");
+      holidayEl.className = "cal-holiday-label";
+      holidayEl.textContent = holidayDates.get(dateStr);
+      cell.appendChild(holidayEl);
+    }
 
     if (dayEntries.length > 0) {
       const badges = document.createElement("div");
@@ -688,11 +722,19 @@ function openDayModal(dateStr) {
   const [y, m, d] = dateStr.split("-").map(Number);
   modalDate.textContent = `${y}年${m}月${d}日 のシフト`;
 
+  const isHoliday = holidayDates.has(dateStr);
+  const holidayToggleHtml = `
+    <label class="holiday-toggle">
+      <input type="checkbox" id="holidayCheck" ${isHoliday ? "checked" : ""}>
+      この日を休館日にする(カレンダーに赤色で表示されます)
+    </label>
+  `;
+
   if (staffList.length === 0) {
-    modalBody.innerHTML = `<p style="color:var(--muted);">スタッフが登録されていません。下の「スタッフの追加・削除」から登録してください。</p>`;
+    modalBody.innerHTML = holidayToggleHtml + `<p style="color:var(--muted);">スタッフが登録されていません。下の「スタッフの追加・削除」から登録してください。</p>`;
   } else {
     const dayEntries = entriesForDate(dateStr);
-    modalBody.innerHTML = staffList.map(s => {
+    modalBody.innerHTML = holidayToggleHtml + staffList.map(s => {
       const e = dayEntries.find(en => en.staffId === s.id);
       const status = e ? e.status : null;
       const assigned = !!(e && e.assigned);
@@ -810,6 +852,16 @@ modalSave.addEventListener("click", async () => {
   const batch = writeBatch(db);
   const dateStr = modalDateStr;
 
+  const holidayCheck = document.getElementById("holidayCheck");
+  if (holidayCheck) {
+    const holidayRef = doc(db, "holidays", dateStr);
+    if (holidayCheck.checked) {
+      batch.set(holidayRef, { date: dateStr, label: "休館日" }, { merge: true });
+    } else if (holidayDates.has(dateStr)) {
+      batch.delete(holidayRef);
+    }
+  }
+
   rows.forEach(row => {
     const staffId = row.dataset.staff;
     const assigned = row.querySelector(".assign-check").checked;
@@ -870,6 +922,7 @@ onAuthStateChanged(auth, (user) => {
     subscribeMonthEntries();
     subscribeMySubmission();
     subscribeMonthSubmissions();
+    subscribeMonthHolidays();
     renderAll();
   }
 });
