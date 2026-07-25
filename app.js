@@ -558,13 +558,20 @@ function renderStaffCalendar() {
 
     if (mine && mine.assigned) {
       // アサイン済みの場合は、実際の出勤時間を表示する。
-      // セルが狭く全部は入らないので、省略せず開始時刻だけを表示する。
-      const timeLabel = mine.startTime
+      // 画面が狭い(スマホ)場合は開始時刻のみ、広い(PCなど)場合は開始〜終了を表示する。
+      const hasTime = mine.startTime || mine.endTime;
+      const shortLabel = mine.startTime
         ? `${shortTime(mine.startTime)}-`
         : (mine.endTime ? shortTime(mine.endTime) : "確定");
+      const fullLabel = hasTime
+        ? `${shortTime(mine.startTime)}-${shortTime(mine.endTime)}`
+        : "確定";
       const badges = document.createElement("div");
       badges.className = "cal-badges";
-      badges.innerHTML = `<span class="badge assigned time-badge">${escapeHtml(timeLabel)}</span>`;
+      badges.innerHTML = `
+        <span class="badge assigned time-badge time-badge-short">${escapeHtml(shortLabel)}</span>
+        <span class="badge assigned time-badge time-badge-full">${escapeHtml(fullLabel)}</span>
+      `;
       cell.appendChild(badges);
     }
 

@@ -307,6 +307,22 @@ select, input[type="text"], input[type="time"] {
   padding: 1px 3px;
 }
 
+/* スマホなど画面が狭い時は開始時刻のみ、PCなど広い画面では開始〜終了時刻を表示 */
+.time-badge-full {
+  display: none;
+}
+.time-badge-short {
+  display: inline-block;
+}
+@media (min-width: 600px) {
+  .time-badge-full {
+    display: inline-block;
+  }
+  .time-badge-short {
+    display: none;
+  }
+}
+
 .badge.has-note {
   padding-right: 4px;
 }
