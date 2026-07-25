@@ -20,6 +20,7 @@ body {
   font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--text);
+  overflow-x: hidden;
 }
 
 .app-header {
@@ -90,6 +91,8 @@ select, input[type="text"], input[type="time"] {
   border-radius: 8px;
   background: #fff;
   color: var(--text);
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .calendar-header {
@@ -476,10 +479,13 @@ select, input[type="text"], input[type="time"] {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
+  width: 100%;
 }
 
 .add-staff-form input {
-  flex: 1 1 140px;
+  flex: 1 1 120px;
+  min-width: 0;
+  width: 100%;
 }
 
 .add-staff-form button {
