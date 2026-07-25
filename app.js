@@ -458,6 +458,13 @@ function weekdayClass(y, m, d) {
   return "";
 }
 
+// 日曜日は基本休館日として自動的に扱う。それ以外の休館日(祝日・お盆・年末年始など)は
+// 管理者が個別に登録したものを holidayDates で判定する。
+function isClosedDay(y, m, d, dateStr) {
+  const dow = new Date(y, m, d).getDay();
+  return dow === 0 || holidayDates.has(dateStr);
+}
+
 function renderAll() {
   const label = `${currentYear}年 ${currentMonth + 1}月`;
   monthLabelStaff.textContent = label;
@@ -487,7 +494,8 @@ function renderStaffCalendar() {
     cell.className = "cal-cell";
     const wd = weekdayClass(currentYear, currentMonth, d);
     if (wd) cell.classList.add(wd);
-    if (holidayDates.has(dateStr)) cell.classList.add("holiday");
+    const closed = isClosedDay(currentYear, currentMonth, d, dateStr);
+    if (closed) cell.classList.add("holiday");
     if (dateStr === todayStr) cell.classList.add("today");
     if (mine && mine.status && !mine.assigned) cell.classList.add(statusClass(mine.status));
     if (selectedStaffId) {
@@ -495,17 +503,19 @@ function renderStaffCalendar() {
       cell.addEventListener("click", () => openStaffStatusModal(dateStr));
     }
 
+    const dateRow = document.createElement("div");
+    dateRow.className = "cal-date-row";
     const dateEl = document.createElement("div");
     dateEl.className = "cal-date";
     dateEl.textContent = d;
-    cell.appendChild(dateEl);
-
-    if (holidayDates.has(dateStr)) {
-      const holidayEl = document.createElement("div");
-      holidayEl.className = "cal-holiday-label";
-      holidayEl.textContent = holidayDates.get(dateStr);
-      cell.appendChild(holidayEl);
+    dateRow.appendChild(dateEl);
+    if (closed) {
+      const chip = document.createElement("span");
+      chip.className = "cal-holiday-chip";
+      chip.textContent = "休";
+      dateRow.appendChild(chip);
     }
+    cell.appendChild(dateRow);
 
     if (mine && mine.status && !mine.assigned) {
       const symbolEl = document.createElement("div");
@@ -580,21 +590,24 @@ function renderAdminCalendar() {
     cell.className = "cal-cell clickable";
     const wd = weekdayClass(currentYear, currentMonth, d);
     if (wd) cell.classList.add(wd);
-    if (holidayDates.has(dateStr)) cell.classList.add("holiday");
+    const closed = isClosedDay(currentYear, currentMonth, d, dateStr);
+    if (closed) cell.classList.add("holiday");
     if (dateStr === todayStr) cell.classList.add("today");
     cell.addEventListener("click", () => openDayModal(dateStr));
 
+    const dateRow = document.createElement("div");
+    dateRow.className = "cal-date-row";
     const dateEl = document.createElement("div");
     dateEl.className = "cal-date";
     dateEl.textContent = d;
-    cell.appendChild(dateEl);
-
-    if (holidayDates.has(dateStr)) {
-      const holidayEl = document.createElement("div");
-      holidayEl.className = "cal-holiday-label";
-      holidayEl.textContent = holidayDates.get(dateStr);
-      cell.appendChild(holidayEl);
+    dateRow.appendChild(dateEl);
+    if (closed) {
+      const chip = document.createElement("span");
+      chip.className = "cal-holiday-chip";
+      chip.textContent = "休";
+      dateRow.appendChild(chip);
     }
+    cell.appendChild(dateRow);
 
     if (dayEntries.length > 0) {
       const badges = document.createElement("div");
@@ -722,13 +735,16 @@ function openDayModal(dateStr) {
   const [y, m, d] = dateStr.split("-").map(Number);
   modalDate.textContent = `${y}年${m}月${d}日 のシフト`;
 
+  const isSunday = new Date(y, m - 1, d).getDay() === 0;
   const isHoliday = holidayDates.has(dateStr);
-  const holidayToggleHtml = `
-    <label class="holiday-toggle">
-      <input type="checkbox" id="holidayCheck" ${isHoliday ? "checked" : ""}>
-      この日を休館日にする(カレンダーに赤色で表示されます)
-    </label>
-  `;
+  const holidayToggleHtml = isSunday
+    ? `<div class="holiday-toggle">日曜日のため、この日は自動的に休館日として表示されます。</div>`
+    : `
+      <label class="holiday-toggle">
+        <input type="checkbox" id="holidayCheck" ${isHoliday ? "checked" : ""}>
+        この日を休館日にする(カレンダーに赤色で表示されます)
+      </label>
+    `;
 
   if (staffList.length === 0) {
     modalBody.innerHTML = holidayToggleHtml + `<p style="color:var(--muted);">スタッフが登録されていません。下の「スタッフの追加・削除」から登録してください。</p>`;

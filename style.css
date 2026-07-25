@@ -176,19 +176,21 @@ select, input[type="text"], input[type="time"] {
   color: var(--accent);
 }
 
-.cal-cell.holiday {
-  border-top: 3px solid var(--danger);
+.cal-date-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.cal-cell.holiday .cal-date {
-  color: var(--danger);
-}
-
-.cal-holiday-label {
+.cal-holiday-chip {
   font-size: 9px;
   font-weight: 700;
-  color: var(--danger);
-  line-height: 1;
+  color: #fff;
+  background: var(--danger);
+  border-radius: 4px;
+  padding: 1px 4px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .cal-cell.status-avail {
