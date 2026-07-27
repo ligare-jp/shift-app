@@ -235,7 +235,8 @@ select, input[type="text"], input[type="time"] {
   }
   .badge {
     font-size: 9px;
-    padding: 1px 2px;
+    padding: 1px 1px;
+    letter-spacing: -0.3px;
   }
   .badge.time-badge {
     font-size: 8.5px;
@@ -244,7 +245,25 @@ select, input[type="text"], input[type="time"] {
   }
 }
 
+@media (max-width: 400px) {
+  .badge {
+    font-size: 8px;
+    padding: 1px 0;
+    letter-spacing: -0.4px;
+  }
+  .badge.time-badge {
+    font-size: 8px;
+    padding: 1px 0;
+    letter-spacing: -0.55px;
+  }
+}
+
 @media (max-width: 360px) {
+  .badge {
+    font-size: 7.5px;
+    padding: 1px 0;
+    letter-spacing: -0.5px;
+  }
   .badge.time-badge {
     font-size: 7.5px;
     padding: 1px 0;
