@@ -1,14 +1,15 @@
 :root {
+  /* LIGAREサイトの配色に合わせたトーン */
   --primary: #d2e0e1;
-  --primary-light: #eef3f4;
-  --primary-strong: #8fabaa;
-  --primary-text: #33504d;
-  --on-primary: #2c3c3b;
-  --accent: #d97a3f;
-  --border: #dcdfe4;
-  --text: #2b2f33;
-  --muted: #767b82;
-  --bg: #f6f7f9;
+  --primary-light: #f2f6f7;
+  --primary-strong: #9ec7d0;
+  --primary-text: #3b5c72;
+  --on-primary: #3b5c72;
+  --accent: #0082cb;
+  --border: #dee9eb;
+  --text: #0b0b0b;
+  --muted: #5f7580;
+  --bg: #f2f6f7;
   --card-bg: #ffffff;
   --danger: #c94b4b;
 }
@@ -34,7 +35,10 @@ body {
 
 .app-header h1 {
   margin: 0 0 10px;
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--primary-text);
 }
 
 .tabs {
@@ -47,16 +51,18 @@ body {
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text);
-  padding: 8px 14px;
+  padding: 8px 18px;
   border-radius: 999px;
   cursor: pointer;
   font-size: 14px;
+  letter-spacing: 0.06em;
 }
 
 .tab-btn.active {
   background: var(--primary);
-  border-color: var(--primary);
+  border-color: var(--primary-strong);
   color: var(--on-primary);
+  font-weight: 700;
 }
 
 main {
@@ -104,8 +110,10 @@ select, input[type="text"], input[type="time"] {
 }
 
 .month-label {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--primary-text);
   min-width: 120px;
   text-align: center;
 }
@@ -221,6 +229,13 @@ select, input[type="text"], input[type="time"] {
   text-align: center;
 }
 
+/* AM / PM / AM・PM など文字の表示は小さめにして1行に収める */
+.cal-status-symbol.text {
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--primary-text);
+}
+
 @media (max-width: 420px) {
   .cal-cell {
     min-height: 56px;
@@ -232,6 +247,10 @@ select, input[type="text"], input[type="time"] {
   }
   .cal-status-symbol {
     font-size: 15px;
+  }
+  .cal-status-symbol.text {
+    font-size: 9px;
+    letter-spacing: -0.3px;
   }
   .badge {
     font-size: 9px;
@@ -369,38 +388,84 @@ select, input[type="text"], input[type="time"] {
   margin: 6px 0 14px;
 }
 
+.status-choice-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
 .status-choice-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  max-width: 160px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 0 auto 6px;
+  margin: 0 0 6px;
 }
 
 .status-choice-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 8px;
+  gap: 2px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 8px 12px;
   background: #fff;
   cursor: pointer;
-  font-size: 26px;
-  font-weight: 700;
   color: var(--text);
+  font-family: inherit;
 }
 
-.status-choice-btn span {
+.status-choice-btn .slot-name {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.status-choice-btn .slot-sub {
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
 }
 
+/* 右上のチェック丸 */
+.status-choice-btn .slot-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  box-sizing: border-box;
+}
+
 .status-choice-btn.active {
   border-color: var(--primary-strong);
-  background: var(--primary-light);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.status-choice-btn.active .slot-sub {
+  color: var(--primary-text);
+}
+
+.status-choice-btn.active .slot-check {
+  background: var(--primary-text);
+  border-color: var(--primary-text);
+}
+
+.status-choice-btn.active .slot-check::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  box-sizing: content-box;
 }
 
 .clear-status-btn {
@@ -536,8 +601,9 @@ select, input[type="text"], input[type="time"] {
   border: none;
   background: var(--primary);
   color: var(--on-primary);
-  padding: 8px 16px;
-  border-radius: 8px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -606,7 +672,11 @@ select, input[type="text"], input[type="time"] {
   color: var(--muted);
 }
 
-.modal h3 { margin: 4px 0 12px; }
+.modal h3 {
+  margin: 4px 0 12px;
+  color: var(--primary-text);
+  letter-spacing: 0.06em;
+}
 
 .holiday-toggle {
   display: flex;
@@ -712,10 +782,12 @@ select, input[type="text"], input[type="time"] {
   border: none;
   background: var(--primary);
   color: var(--on-primary);
-  padding: 10px 20px;
-  border-radius: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
   cursor: pointer;
   font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .toast {
