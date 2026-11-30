@@ -114,15 +114,24 @@ const toastEl = document.getElementById("toast");
 let modalDateStr = null;
 let modalMode = null; // "staff" or "admin"
 
-const STATUS_SYMBOL = { avail: "○", unavail: "×", maybe: "△" };
-const STATUS_LABEL = { avail: "出勤可能", unavail: "出勤不可", maybe: "時間相談" };
+// am / pm / both(AMとPMの両方) が現在の出勤可能の区分。
+// avail / unavail / maybe は過去に保存されたデータ用に残している。
+const STATUS_SYMBOL = { am: "AM", pm: "PM", both: "AM・PM", avail: "○", unavail: "×", maybe: "△" };
+// 管理者カレンダーの小さいバッジ用(名前と並べるので短くする)
+const STATUS_SYMBOL_SHORT = { am: "AM", pm: "PM", both: "終日", avail: "○", unavail: "×", maybe: "△" };
+const STATUS_LABEL = { am: "AM出勤可能", pm: "PM出勤可能", both: "AM・PM出勤可能", avail: "出勤可能", unavail: "出勤不可", maybe: "時間相談" };
 
 // 勤務時間のプリセット(基本の2パターン)。それ以外は「その他」で自由入力する。
 const TIME_PRESETS = ["08:30-14:00", "14:45-20:00"];
 
 function statusSymbol(status) { return STATUS_SYMBOL[status] || ""; }
 function statusLabel(status) { return STATUS_LABEL[status] || "未回答"; }
-function statusClass(status) { return status ? `status-${status}` : ""; }
+function statusSymbolShort(status) { return STATUS_SYMBOL_SHORT[status] || ""; }
+// am / pm / both は出勤可能と同じ見た目(status-avail)にそろえる
+function statusClass(status) {
+  if (!status) return "";
+  return (status === "am" || status === "pm" || status === "both") ? "status-avail" : `status-${status}`;
+}
 
 // --------------------------------------------------------------
 // ユーティリティ
@@ -551,8 +560,9 @@ function renderStaffCalendar() {
 
     if (mine && mine.status && !mine.assigned) {
       const symbolEl = document.createElement("div");
-      symbolEl.className = "cal-status-symbol";
-      symbolEl.textContent = statusSymbol(mine.status);
+      const sym = statusSymbol(mine.status);
+      symbolEl.className = "cal-status-symbol" + (sym.length > 1 ? " text" : "");
+      symbolEl.textContent = sym;
       cell.appendChild(symbolEl);
     }
 
@@ -655,7 +665,7 @@ function renderAdminCalendar() {
         const short = staffShortLabel(e.staffId);
         const cls = e.declined ? "declined" : (e.assigned ? "assigned" : statusClass(e.status));
         // アサイン確定は✓、まだ希望段階のものは○/△のままにして見分けやすくする
-        const symbol = e.declined ? "" : (e.assigned ? "✓" : statusSymbol(e.status));
+        const symbol = e.declined ? "" : (e.assigned ? "✓" : statusSymbolShort(e.status));
         const noteCls = e.note ? "has-note" : "";
         const noteIcon = e.note ? noteIconSvg(9) : "";
         return `<span class="badge ${cls} ${noteCls}">${symbol}${escapeHtml(short)}${noteIcon}</span>`;
@@ -686,6 +696,9 @@ function openStaffStatusModal(dateStr) {
   const existing = monthEntries.find(e => e.id === `${selectedStaffId}__${dateStr}`);
   const currentStatus = existing ? existing.status : null;
   const currentNote = existing ? (existing.note || "") : "";
+  // 旧データの「avail(出勤可能)」はAM・PM両方可能として扱う
+  const amOn = currentStatus === "am" || currentStatus === "both" || currentStatus === "avail";
+  const pmOn = currentStatus === "pm" || currentStatus === "both" || currentStatus === "avail";
 
   if (existing && existing.assigned) {
     // アサイン確定済みの日は、希望の入力ではなく勤務時間を表示する
@@ -699,9 +712,17 @@ function openStaffStatusModal(dateStr) {
     modalActions.classList.add("hidden");
   } else {
     modalBody.innerHTML = `
+      <p class="status-choice-hint">出勤できる時間帯をタップして選んでください(両方も選べます)</p>
       <div class="status-choice-grid">
-        <button type="button" class="status-choice-btn ${currentStatus === "avail" ? "active" : ""}" data-status="avail">
-          ○<span>出勤可能</span>
+        <button type="button" class="status-choice-btn ${amOn ? "active" : ""}" data-slot="am">
+          <span class="slot-check"></span>
+          <span class="slot-name">AM</span>
+          <span class="slot-sub">午前 出勤可能</span>
+        </button>
+        <button type="button" class="status-choice-btn ${pmOn ? "active" : ""}" data-slot="pm">
+          <span class="slot-check"></span>
+          <span class="slot-name">PM</span>
+          <span class="slot-sub">午後 出勤可能</span>
         </button>
       </div>
       <label class="note-label">
@@ -712,10 +733,9 @@ function openStaffStatusModal(dateStr) {
     `;
 
     modalBody.querySelectorAll(".status-choice-btn").forEach(btn => {
+      // AM・PMは独立したON/OFF(両方ONも可)
       btn.addEventListener("click", () => {
-        const alreadyActive = btn.classList.contains("active");
-        modalBody.querySelectorAll(".status-choice-btn").forEach(b => b.classList.remove("active"));
-        if (!alreadyActive) btn.classList.add("active");
+        btn.classList.toggle("active");
       });
     });
 
@@ -893,8 +913,9 @@ modalSave.addEventListener("click", async () => {
   if (!modalDateStr) return;
 
   if (modalMode === "staff") {
-    const activeBtn = modalBody.querySelector(".status-choice-btn.active");
-    const status = activeBtn ? activeBtn.dataset.status : null;
+    const amActive = !!modalBody.querySelector('.status-choice-btn.active[data-slot="am"]');
+    const pmActive = !!modalBody.querySelector('.status-choice-btn.active[data-slot="pm"]');
+    const status = (amActive && pmActive) ? "both" : (amActive ? "am" : (pmActive ? "pm" : null));
     const noteInput = document.getElementById("staffNoteInput");
     const note = noteInput ? noteInput.value : "";
     await setMyStatus(modalDateStr, status, note);
