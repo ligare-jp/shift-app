@@ -712,7 +712,7 @@ function openStaffStatusModal(dateStr) {
     modalActions.classList.add("hidden");
   } else {
     modalBody.innerHTML = `
-      <p class="status-choice-hint">出勤できる時間帯をタップして選んでください(両方も選べます)</p>
+      <p class="status-choice-hint">出勤できる時間帯を選択</p>
       <div class="status-choice-grid">
         <button type="button" class="status-choice-btn ${amOn ? "active" : ""}" data-slot="am">
           <span class="slot-check"></span>
