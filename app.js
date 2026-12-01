@@ -661,7 +661,7 @@ function renderAdminCalendar() {
     if (dayEntries.length > 0) {
       const badges = document.createElement("div");
       badges.className = "cal-badges";
-      badges.innerHTML = dayEntries.slice(0, 4).map(e => {
+      badges.innerHTML = dayEntries.map(e => {
         const short = staffShortLabel(e.staffId);
         const cls = e.declined ? "declined" : (e.assigned ? "assigned" : statusClass(e.status));
         // アサイン確定は✓、まだ希望段階のものは○/△のままにして見分けやすくする
